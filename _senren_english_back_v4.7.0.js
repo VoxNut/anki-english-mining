@@ -3448,6 +3448,15 @@ var senren_englishConfig = {};
       const olElement = ygDiv.querySelector("ol");
       if (!olElement) return;
 
+      // Oxford sometimes exports the last sense after the closing </ol>.
+      const lastEntry = olElement.lastElementChild;
+      if (lastEntry?.dataset.dictionary === "Oxford Dictionary of English" &&
+          olElement.nextElementSibling?.matches('span[data-sc-class~="tg_msDict"]')) {
+        while (olElement.nextElementSibling?.matches('span[data-sc-class]')) {
+          lastEntry.appendChild(olElement.nextElementSibling);
+        }
+      }
+
       const listItems = Array.from(
         olElement.querySelectorAll("li[data-dictionary]"),
       );

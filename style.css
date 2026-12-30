@@ -9072,3 +9072,45 @@ html[data-senren_english-theme="nord"] :is(.definition-box, .glossary-box)
   max-width: var(--english-card-max-width);
   box-sizing: border-box;
 }
+
+/* Oxford entries: align sense headings and keep examples readable without hover. */
+#glossary [data-dictionary="Oxford Dictionary of English"] [data-sc-class~="hg"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 .4em;
+  margin: .1em 0;
+}
+#glossary [data-dictionary="Oxford Dictionary of English"] [data-sc-class~="hw"] {
+  font-size: 1.15em;
+}
+#glossary [data-dictionary="Oxford Dictionary of English"] [data-sc-class~="prx"] {
+  margin: 0;
+  font-size: 1em;
+}
+#glossary [data-dictionary="Oxford Dictionary of English"] :is(
+  [data-sc-class~="se1"], [data-sc-class~="posg"], [data-sc-class~="msDict"]
+) {
+  margin-block: .2em;
+}
+#glossary [data-dictionary="Oxford Dictionary of English"] [data-sc-class~="posg"] {
+  margin-inline-start: 0;
+}
+#glossary [data-dictionary="Oxford Dictionary of English"] :is(
+  [data-sc-class~="prx"], [data-sc-class~="ph"], [data-sc-class~="posg"],
+  [data-sc-class~="pos"], [data-sc-class~="gp"], [data-sc-class~="ex"]
+) {
+  color: inherit;
+}
+#glossary [data-dictionary="Oxford Dictionary of English"] [data-sc-class~="eg"] {
+  display: block;
+  margin: .2em 0 .4em .35em;
+  padding-inline-start: .6em;
+  border-inline-start: 2px solid currentColor;
+  color: inherit;
+  opacity: .88;
+  font-style: italic;
+}
+#glossary [data-dictionary="Oxford Dictionary of English"] [data-sc-class~="tg_eg"] {
+  display: inline;
+}

@@ -22,6 +22,21 @@ def main():
         '<!doctype html><meta charset="utf-8"><base href="/"><link rel="stylesheet" href="style.css">'
         '<style>:root {--english-dictionary-collapse:0; --english-serif:"Klee One",klee,serif;}</style><body class="card nightMode">' + card,
         encoding='utf-8')
+    # Some Oxford exports end the dictionary list before the last sense.
+    oxford = """<div class="yomitan-glossary"><ol>
+      <li data-dictionary="Other"><i>(Other)</i>Another dictionary</li>
+      <li data-dictionary="Oxford Dictionary of English"><i>(Oxford Dictionary of English)</i>
+      <span data-sc-class="hg"><span data-sc-class="hw">well-known</span> <span data-sc-class="prx">pronunciation</span></span>
+      <span data-sc-class="se1 x_xd0"><span data-sc-class="posg x_xdh">adjective</span>
+      <span data-sc-class="msDict x_xd1"><span data-sc-class="df">Familiar to many.</span>
+      <span data-sc-class="eg"><span data-sc-class="ex">A well-known author.</span></span></span></span></li></ol>
+      <span data-sc-class="gp sn tg_msDict">• </span><span data-sc-class="df">Widely recognized.</span>
+      <span data-sc-class="eg"><span data-sc-class="ex">A well-known landmark.</span></span><br></div>"""
+    oxford_card = render((OUT / 'back.html').read_text(encoding='utf-8'),
+                         dict(fields, Meaning=oxford, Preference='Oxford Dictionary of English', Tags='', Deck='English Mining'))
+    (OUT / '.test-pages/oxford.html').write_text(
+        '<!doctype html><meta charset="utf-8"><base href="/"><link rel="stylesheet" href="style.css">'
+        '<body class="card nightMode">' + oxford_card, encoding='utf-8')
     server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler, directory=str(ROOT)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     checks = 0
@@ -30,6 +45,26 @@ def main():
         page = browser.new_page()
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
+        for width in [320, 820, 1380]:
+            page.set_viewport_size({'width':width, 'height':1000})
+            page.goto(f'http://127.0.0.1:{server.server_port}/.test-pages/oxford.html')
+            entry = page.locator('li[data-dictionary="Oxford Dictionary of English"]')
+            entry.wait_for(state='visible')
+            assert entry.locator('[data-sc-class="df"]').count() == 2, 'Detached Oxford sense'
+            for theme in ['focus', 'nord']:
+                page.evaluate('(theme) => SenrenEnglishTheme.apply(theme)', theme)
+                assert entry.evaluate("""el => {
+                  const examples = [...el.querySelectorAll('[data-sc-class="eg"]')];
+                  return examples.length === 2 && examples.every(e =>
+                    getComputedStyle(e).display === 'block' && +getComputedStyle(e).opacity >= .85 &&
+                    getComputedStyle(e.firstElementChild).color === getComputedStyle(e).color);
+                }"""), (width, theme, 'Oxford example contrast or layout')
+                assert entry.locator('[data-sc-class~="posg"]').bounding_box()['x'] >= entry.bounding_box()['x'] - 1
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                checks += 3
+            page.keyboard.press('k')
+            assert not page.get_by_text('A well-known landmark.').is_visible(), 'Oxford example leaked into another dictionary'
+            checks += 2
         for width in [1380, 820, 496, 360]:
             page.set_viewport_size({'width':width, 'height':1100})
             page.goto(f'http://127.0.0.1:{server.server_port}/.test-pages/native-glossary.html')
