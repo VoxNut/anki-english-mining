@@ -9056,8 +9056,21 @@ html[data-senren_english-theme="nord"] :is(.definition-box, .glossary-box)
   font-size: 50% !important;
 }
 
-/* Allow a revealed prompt to grow when the reviewer text size changes. */
-.ipad :is(#sentence-wrapper, #sentence-wrapper-audio).expanded {
+/* Keep the reading column centered and let revealed sentences reflow on resize. */
+#sentence, #sentence-audio {
+  display: block;
+  max-width: min(100%, 54ch);
+  margin-inline: auto;
+  line-height: var(--english-base-line-height);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.english-compound {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: bottom;
+}
+:is(#sentence-wrapper, #sentence-wrapper-audio).expanded {
   max-height: none !important;
 }
 

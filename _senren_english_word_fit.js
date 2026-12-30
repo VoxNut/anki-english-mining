@@ -2,6 +2,24 @@
   // Anki reuses the webview, so release the previous card's resize observer.
   window.senrenEnglishWordResize?.disconnect();
   window.senrenEnglishWordStyle?.disconnect();
+  // Browsers can split compound words at explicit hyphens even with hyphens: none.
+  document.querySelectorAll('#sentence, #sentence-audio').forEach(function (sentence) {
+    const walker = document.createTreeWalker(sentence, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (node.parentElement.closest('rt, script, style, .english-compound')) continue;
+      const matches = node.data.matchAll(/[a-z0-9]+(?:[-‐][a-z0-9]+)+/gi);
+      for (const match of Array.from(matches).reverse()) {
+        const range = new Range();
+        range.setStart(node, match.index);
+        range.setEnd(node, match.index + match[0].length);
+        const span = document.createElement('span');
+        span.className = 'english-compound';
+        range.surroundContents(span);
+      }
+    }
+  });
+
   // iPad review sizing is handled by CSS and the app's text scale.
   if (document.documentElement.matches('.ipad') || document.body.matches('.ipad')) return;
   var pending = false;
